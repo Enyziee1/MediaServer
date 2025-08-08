@@ -12,9 +12,9 @@ services:
       - /media:/media
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.traefik.rule=Host(`sonarr.localhost`,`sonarr.enyzieesrv`)"
-      - "traefik.http.routers.traefik.entrypoints=web"
-      - "traefik.http.services.traefik.loadbalancer.server.port=8989"
+      - "traefik.http.routers.sonarr.rule=Host(`sonarr.localhost`) || Host(`sonarr.enyzieesrv`)"
+      - "traefik.http.routers.sonarr.entrypoints=web"
+      - "traefik.http.services.sonarr.loadbalancer.server.port=8989"
     networks:
       - mediaserver
 
@@ -31,9 +31,9 @@ services:
       - /media:/media
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.traefik.rule=Host(`prowlarr.localhost`,`prowlarr.enyzieesrv`)"
-      - "traefik.http.routers.traefik.entrypoints=web"
-      - "traefik.http.services.traefik.loadbalancer.server.port=9696"
+      - "traefik.http.routers.prowlarr.rule=Host(`prowlarr.localhost`) || Host(`prowlarr.enyzieesrv`)"
+      - "traefik.http.routers.prowlarr.entrypoints=web"
+      - "traefik.http.services.prowlarr.loadbalancer.server.port=9696"
     networks:
       - mediaserver
 
@@ -52,9 +52,9 @@ services:
       - /media:/media
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.traefik.rule=Host(`qbittorrent.localhost`,`qbittorrent.enyzieesrv`)"
-      - "traefik.http.routers.traefik.entrypoints=web"
-      - "traefik.http.services.traefik.loadbalancer.server.port=8080"
+      - "traefik.http.routers.qbittorrent.rule=Host(`qbittorrent.localhost`) || Host(`qbittorrent.enyzieesrv`)"
+      - "traefik.http.routers.qbittorrent.entrypoints=web"
+      - "traefik.http.services.qbittorrent.loadbalancer.server.port=8080"
     ports:
       - 6881:6881
       - 6881:6881/udp
@@ -74,15 +74,14 @@ services:
     volumes:
       - /home/enyziee/mediaserver/jellyfin:/config
       - /media/media:/media
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.jellyfin.rule=Host(`jellyfin.localhost`) || Host(`jellyfin.enyzieesrv`)"
+      - "traefik.http.routers.jellyfin.entrypoints=web"
+      - "traefik.http.services.jellyfin.loadbalancer.server.port=8096"
     ports:
       - 7359:7359/udp
       - 1900:1900/udp
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.traefik.rule=Host(`jellyfin.localhost`,`jellyfin.enyzieesrv`)"
-      - "traefik.http.routers.jellyfin.entrypoints=web"
-      - "traefik.http.services.jellyfin.loadbalancer.server.port=8096"
-
     networks:
       - mediaserver
 
@@ -94,10 +93,15 @@ services:
       - "--api.insecure=true"
       - "--providers.docker=true"
       - "--entrypoints.web.address=:80"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.traefik.rule=Host(`traefik.localhost`,`traefik.enyzieesrv`)"
+      - "traefik.http.routers.traefik.service=api@internal"
+      - "traefik.http.routers.traefik.entrypoints=web"
     ports:
       - 80:80
       - 443:443
-      - 8080:8080
+      - 8080:8080 # Optional: Traefik dashboard
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
     networks:
