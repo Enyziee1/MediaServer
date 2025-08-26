@@ -1,7 +1,7 @@
 #!/bin/bash
 
 DOWNLOAD_DIR="/media/downloads/complete"
-DAYS_OLD=3
+DAYS_OLD=0
 
 # Find files older than X days and process them in a single loop
 while IFS= read -r -d '' file; do
