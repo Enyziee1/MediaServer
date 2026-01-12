@@ -1,7 +1,7 @@
 #!/bin/bash
 
-DOWNLOAD_DIR="/media/downloads/complete"
-DAYS_OLD=0
+DOWNLOAD_DIR="/mnt/mediaserver/downloads/anime"
+DAYS_OLD=3
 
 # Find files older than X days and process them in a single loop
 while IFS= read -r -d '' file; do
@@ -18,4 +18,3 @@ done < <(find "$DOWNLOAD_DIR" -type f -mtime +$DAYS_OLD -print0)
 
 # Clean up empty directories older than X days
 find "$DOWNLOAD_DIR" -type d -empty -mtime +$DAYS_OLD -delete
-

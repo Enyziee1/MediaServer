@@ -8,13 +8,11 @@ services:
       - PGID=1000
       - TZ=America/Sao_Paulo
     volumes:
-      - /home/enyziee/mediaserver/sonarr:/config
-      - /media:/media
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.sonarr.rule=Host(`sonarr.localhost`) || Host(`sonarr.enyzieesrv`)"
-      - "traefik.http.routers.sonarr.entrypoints=web"
-      - "traefik.http.services.sonarr.loadbalancer.server.port=8989"
+      - /mnt/mediaserver/config/sonarr:/config
+      - /mnt/mediaserver/media/anime:/anime # Sonarr root folder
+      - /mnt/mediaserver/downloads:/downloads # for hardlinks
+    ports:
+      - 8989:8989
     networks:
       - mediaserver
 
@@ -27,13 +25,9 @@ services:
       - PGID=1000
       - TZ=America/Sao_Paulo
     volumes:
-      - /home/enyziee/mediaserver/prowlarr:/config
-      - /media:/media
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.prowlarr.rule=Host(`prowlarr.localhost`) || Host(`prowlarr.enyzieesrv`)"
-      - "traefik.http.routers.prowlarr.entrypoints=web"
-      - "traefik.http.services.prowlarr.loadbalancer.server.port=9696"
+      - /mnt/mediaserver/config/prowlarr:/config
+    ports:
+      - 9696:9696
     networks:
       - mediaserver
 
@@ -46,18 +40,13 @@ services:
       - PGID=1000
       - TZ=America/Sao_Paulo
       - WEBUI_PORT=8080
-      - TORRENTING_PORT=6881
     volumes:
-      - /home/enyziee/mediaserver/qbittorrent:/config
-      - /media:/media
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.qbittorrent.rule=Host(`qbittorrent.localhost`) || Host(`qbittorrent.enyzieesrv`)"
-      - "traefik.http.routers.qbittorrent.entrypoints=web"
-      - "traefik.http.services.qbittorrent.loadbalancer.server.port=8080"
+      - /mnt/mediaserver/config/qbittorrent:/config
+      - /mnt/mediaserver/downloads:/downloads # ← very important
     ports:
-      - 6881:6881
-      - 6881:6881/udp
+      - 8080:8080
+      - 18315:18315
+      - 18315:18315/udp
     networks:
       - mediaserver
 
@@ -66,19 +55,14 @@ services:
     container_name: jellyfin
     restart: unless-stopped
     devices:
-      - /dev/dri/renderD129:/dev/dri/renderD129
+      - /dev/dri/renderD128:/dev/dri/renderD128 # works for both Intel/AMD now
     environment:
       - PUID=1000
       - PGID=1000
       - TZ=America/Sao_Paulo
     volumes:
-      - /home/enyziee/mediaserver/jellyfin:/config
-      - /media/media:/media
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.jellyfin.rule=Host(`jellyfin.localhost`) || Host(`jellyfin.enyzieesrv`)"
-      - "traefik.http.routers.jellyfin.entrypoints=web"
-      - "traefik.http.services.jellyfin.loadbalancer.server.port=8096"
+      - /mnt/mediaserver/config/jellyfin:/config
+      - /mnt/mediaserver/media:/media # Jellyfin library root
     ports:
       - 8096:8096
       - 7359:7359/udp
@@ -90,44 +74,13 @@ services:
     image: ghcr.io/flaresolverr/flaresolverr:latest
     container_name: flaresolverr
     restart: unless-stopped
-    environment:      
-      - TZ=America/Sao_Paulo    
-    networks:
-      - mediaserver
-
-  traefik:
-    image: traefik:v3.5
-    container_name: traefik
-    restart: unless-stopped
-    command:
-      - "--api.insecure=true"
-      - "--providers.docker=true"
-      - "--entrypoints.web.address=:80"
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.traefik.rule=Host(`traefik.localhost`) || Host(`traefik.enyzieesrv`)"
-      - "traefik.http.routers.traefik.service=api@internal"
-      - "traefik.http.routers.traefik.entrypoints=web"
+    environment:
+      - TZ=America/Sao_Paulo
     ports:
-      - 80:80
-      - 443:443
-      - 8080:8080 # Optional: Traefik dashboard
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
+      - 8191:8191
     networks:
       - mediaserver
-
-  suwayomi_server:
-    image: ghcr.io/suwayomi/suwayomi-server:stable
-    container_name: Suwayomi-Server
-    # volumes: # The order matters! Make sure the downloads is first in the volume list or it will not work!
-      # - /example/suwayomi-server/downloads:/home/suwayomi/.local/share/Tachidesk/downloads
-      # - /example/suwayomi-server/files:/home/suwayomi/.local/share/Tachidesk
-    ports:
-      - 4568:4567
-    networks:
-      - mediaserver
-    restart: unless-stopped
 
 networks:
   mediaserver:
+    driver: bridge
