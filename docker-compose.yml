@@ -1,4 +1,20 @@
 services:
+  jellyseerr:
+    image: fallenbagel/jellyseerr:latest
+    container_name: jellyseerr
+    restart: unless-stopped
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Sao_Paulo
+    volumes:
+      - /mnt/mediaserver/config/jellyseerr:/app/config
+    ports:
+      - 5055:5055
+    networks:
+      - mediaserver
+
+
   sonarr:
     image: lscr.io/linuxserver/sonarr:latest
     container_name: sonarr
@@ -15,6 +31,21 @@ services:
       - 8989:8989
     networks:
       - mediaserver
+
+  radarr:
+    image: lscr.io/linuxserver/radarr:latest
+    container_name: radarr
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Sao_Paulo
+    volumes:
+      - /mnt/mediaserver/config/radarr:/config
+      - /mnt/mediaserver/media/tv:/tv # Radarr root folder
+      - /mnt/mediaserver/downloads:/downloads # for hardlinks
+    ports:
+      - 7878:7878
+    restart: unless-stopped
 
   prowlarr:
     image: lscr.io/linuxserver/prowlarr:latest
@@ -81,6 +112,22 @@ services:
     networks:
       - mediaserver
 
+  suwayomi_server:
+    image: ghcr.io/suwayomi/suwayomi-server:stable
+    container_name: Suwayomi-Server
+    # volumes: # The order matters! Make sure the downloads is first in the volume list or it will not work!
+      # - /mnt/manga/suwayomi-server/downloads:/home/suwayomi/.local/share/Tachidesk/downloads
+      # - /mnt/manga/suwayomi-server/files:/home/suwayomi/.local/share/Tachidesk
+    ports:
+      - 4568:4567
+    restart: unless-stopped
+
+
 networks:
   mediaserver:
     driver: bridge
+    enable_ipv6: true
+    ipam:
+      config:
+        - subnet: fd42:4242:4242::/64
+
