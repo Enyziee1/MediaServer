@@ -1,0 +1,51 @@
+sonarr:
+  sonarr-anime:
+    base_url: http://localhost:8989
+    api_key: c1de2242a5e34632ad16e731e90c46b0
+
+    delete_old_custom_formats: true
+
+    quality_definition:
+      type: anime
+
+    include:
+      - template: anime-remux-1080p
+
+    quality_profiles:
+      - trash_id: 20e0fc959f1f1704bed501f23bdae76f
+        reset_unmatched_scores:
+          enabled: true
+        qualities:
+          - name: Bluray-1080p
+            enabled: true
+          - name: WEB 1080p
+            enabled: true
+            qualities:
+              - WEBDL-1080p
+              - WEBRip-1080p
+              - HDTV-1080p
+          - name: WEB 720p
+            enabled: true
+            qualities:
+              - WEBDL-720p
+              - WEBRip-720p
+              - HDTV-720p
+
+    custom_formats:
+      - trash_ids:
+          - 418f50b10f1907201b6cfdf881f467b7 # Anime Dual Audio
+        assign_scores_to:
+          - name: Remux-1080p - Anime
+            score: 0
+
+      - trash_ids:
+          - b2550eb333d27b75833e25b8c2557b38 # 10bit
+        assign_scores_to:
+          - name: Remux-1080p - Anime
+            score: 0
+
+      - trash_ids:
+          - 026d5aadd1a6b4e550b134cb6c72b3ca # Uncensored
+        assign_scores_to:
+          - name: Remux-1080p - Anime
+            score: 0
