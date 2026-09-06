@@ -1,6 +1,6 @@
 #!/bin/bash
 
-DOWNLOAD_DIR="/mnt/mediaserver/downloads/anime"
+DOWNLOAD_DIR="/mnt/data/media/downloads/complete/anime"
 DAYS_OLD=3
 
 # Find files older than X days and process them in a single loop

@@ -1,26 +1,39 @@
 services:
-  jellyseerr:
-    image: fallenbagel/jellyseerr:latest
-    container_name: jellyseerr
-    restart: unless-stopped
+  seerr:
+    image: ghcr.io/seerr-team/seerr:latest
+    init: true
+    container_name: seerr
     environment:
       - PUID=1000
       - PGID=1000
       - TZ=America/Sao_Paulo
-    volumes:
-      - /mnt/mediaserver/config/jellyseerr:/app/config
+      - LOG_LEVEL=debug
     ports:
-      - 5055:5055
+      - 5056:5055
+    volumes:
+      - /mnt/mediaserver/config/seerr:/app/config
+    healthcheck:
+      test: wget --no-verbose --tries=1 --spider http://localhost:5055/api/v1/settings/public || exit 1
+      start_period: 20s
+      timeout: 3s
+      interval: 15s
+      retries: 3
+    security_opt:
+      - no-new-privileges
+    cap_drop:
+      - ALL
+    restart: unless-stopped
     networks:
       - mediaserver
 
   sonarr:
-    image: lscr.io/linuxserver/sonarr:latest
     container_name: sonarr
+    image: ghcr.io/hotio/sonarr
     restart: unless-stopped
     environment:
       - PUID=1000
       - PGID=1000
+      - UMASK=002
       - TZ=America/Sao_Paulo
     volumes:
       - /mnt/mediaserver/config/sonarr:/config
@@ -31,12 +44,13 @@ services:
       - mediaserver
 
   radarr:
-    image: lscr.io/linuxserver/radarr:latest
     container_name: radarr
+    image: ghcr.io/hotio/radarr
     restart: unless-stopped
     environment:
       - PUID=1000
       - PGID=1000
+      - UMASK=002
       - TZ=America/Sao_Paulo
     volumes:
       - /mnt/mediaserver/config/radarr:/config
@@ -47,12 +61,13 @@ services:
       - mediaserver
 
   prowlarr:
-    image: lscr.io/linuxserver/prowlarr:latest
     container_name: prowlarr
+    image: ghcr.io/hotio/prowlarr
     restart: unless-stopped
     environment:
       - PUID=1000
       - PGID=1000
+      - UMASK=002
       - TZ=America/Sao_Paulo
     volumes:
       - /mnt/mediaserver/config/prowlarr:/config
@@ -62,7 +77,7 @@ services:
       - mediaserver
 
   qbittorrent:
-    image: lscr.io/linuxserver/qbittorrent:latest
+    image: linuxserver/qbittorrent:latest
     container_name: qbittorrent
     restart: unless-stopped
     environment:
@@ -70,13 +85,15 @@ services:
       - PGID=1000
       - TZ=America/Sao_Paulo
       - WEBUI_PORT=8080
+      - TORRENTING_PORT=6881
     volumes:
       - /mnt/mediaserver/config/qbittorrent:/config
       - /mnt/data/media:/media # same mount so hardlinks work
+    #    network_mode: host
     ports:
       - 8080:8080
-      - 18315:18315
-      - 18315:18315/udp
+      - 6881:6881
+      - 6881:6881/udp
     networks:
       - mediaserver
 
@@ -111,20 +128,8 @@ services:
     networks:
       - mediaserver
 
-  # suwayomi_server:
-  # image: ghcr.io/suwayomi/suwayomi-server:stable
-  # container_name: Suwayomi-Server
-  # volumes:
-  # - /mnt/manga/suwayomi-server/downloads:/home/suwayomi/.local/share/Tachidesk/downloads
-  # - /mnt/manga/suwayomi-server/files:/home/suwayomi/.local/share/Tachidesk
-  # ports:
-  #   - 4568:4567
-  # restart: unless-stopped
 
 networks:
   mediaserver:
     driver: bridge
     enable_ipv6: true
-    ipam:
-      config:
-        - subnet: fd42:4242:4242::/64
